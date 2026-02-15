@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador de Algoritmos de Ordenamiento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        /* Control Section */
+        .controls-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .controls-title {
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-basic {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-improved {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .btn-compare {
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff507f 100%);
+        }
+
+        /* Display Section */
+        .display-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #f5576c;
+        }
+
+        .section-title {
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .array-container {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            align-items: flex-end;
+            min-height: 300px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .array-item {
+            flex: 1;
+            max-width: 60px;
+            background: #667eea;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            transition: all 0.1s ease;
+            cursor: default;
+            user-select: none;
+        }
+
+        .array-item.active {
+            background: #f5576c;
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(245, 87, 108, 0.4);
+        }
+
+        .array-item.comparing {
+            background: #ffd700;
+            transform: scale(1.08);
+            box-shadow: 0 8px 16px rgba(255, 215, 0, 0.4);
+        }
+
+        .array-item.min {
+            background: #f093fb;
+            transform: scale(1.08);
+            box-shadow: 0 8px 16px rgba(240, 147, 251, 0.4);
+        }
+
+        .array-item.sorted {
+            background: #43e97b;
+            opacity: 0.8;
+        }
+
+        /* Temporary Variable Area */
+        .temp-variable-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .temp-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .temp-box {
+            display: inline-block;
+            background: #e0e0e0;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #333;
+            min-width: 100px;
+        }
+
+        .temp-box.active {
+            background: #f093fb;
+            color: white;
+            box-shadow: 0 8px 16px rgba(240, 147, 251, 0.4);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            color: #333;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        /* Message Section */
+        .message-section {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message {
+            color: #333;
+            font-size: 1.1em;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .message.info {
+            color: #667eea;
+        }
+
+        .message.success {
+            color: #43e97b;
+        }
+
+        .message.active {
+            color: #f5576c;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        /* Comparison Section */
+        .comparison-section {
+            background: #fff9e6;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #ffd700;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .comparison-section.active {
+            display: block;
+        }
+
+        .comparison-title {
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .comparison-column {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .comparison-column.quick-sort {
+            border-left-color: #f5576c;
+        }
+
+        .comparison-column-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .comparison-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            color: #666;
+        }
+
+        .comparison-stat:last-child {
+            border-bottom: none;
+        }
+
+        .comparison-stat-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .comparison-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .comparison-summary-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .comparison-summary-value {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .array-item {
+                max-width: 50px;
+                font-size: 0.9em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 Visualizador de Ordenamiento</h1>
+            <p class="subtitle">Algoritmos de Sorting Paso a Paso</p>
+        </header>
+
+        <!-- Control Section -->
+        <div class="controls-section">
+            <div class="controls-title">Controles</div>
+            <div class="button-group">
+                <button class="btn-basic" id="btnBasicSort">Ejecutar Algoritmo Básico (Selection Sort)</button>
+                <button class="btn-improved" id="btnImprovedSort">Ejecutar Algoritmo Mejorado (Quick Sort)</button>
+                <button class="btn-compare" id="btnCompare">Comparar Ambos Algoritmos</button>
+                <button class="btn-pause" id="btnPause" style="display: none;">Pausar / Reanudar</button>
+                <button class="btn-generate" id="btnGenerate">Generar Nuevo Array</button>
+                <button class="btn-reset" id="btnReset">Reiniciar</button>
+            </div>
+        </div>
+
+        <!-- Display Section -->
+        <div class="display-section">
+            <div class="section-title">Visualización del Array</div>
+            <div class="array-container" id="arrayContainer"></div>
+
+            <!-- Temporary Variable Area -->
+            <div class="temp-variable-section">
+                <div class="temp-label">📝 Mesa Temporal</div>
+                <div class="temp-box" id="tempBox">—</div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="stat-box">
+                    <div class="stat-label">Pasada Actual</div>
+                    <div class="stat-value" id="statPass">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Comparaciones</div>
+                    <div class="stat-value" id="statComparisons">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Intercambios</div>
+                    <div class="stat-value" id="statSwaps">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Tiempo (ms)</div>
+                    <div class="stat-value" id="statTime">0</div>
+                </div>
+            </div>
+
+            <!-- Message Section -->
+            <div class="message-section">
+                <div class="message" id="messageBox">Haz clic en un botón para comenzar</div>
+            </div>
+
+            <!-- Comparison Section -->
+            <div class="comparison-section" id="comparisonSection">
+                <div class="comparison-title">📊 Comparación de Resultados</div>
+                
+                <div class="comparison-grid">
+                    <!-- Selection Sort Results -->
+                    <div class="comparison-column">
+                        <div class="comparison-column-title">Selection Sort</div>
+                        <div class="comparison-stat">
+                            <span>Comparaciones:</span>
+                            <span class="comparison-stat-value" id="compSelComparisons">—</span>
+                        </div>
+                        <div class="comparison-stat">
+                            <span>Intercambios:</span>
+                            <span class="comparison-stat-value" id="compSelSwaps">—</span>
+                        </div>
+                        <div class="comparison-stat">
+                            <span>Tiempo (ms):</span>
+                            <span class="comparison-stat-value" id="compSelTime">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Sort Results -->
+                    <div class="comparison-column quick-sort">
+                        <div class="comparison-column-title">Quick Sort</div>
+                        <div class="comparison-stat">
+                            <span>Comparaciones:</span>
+                            <span class="comparison-stat-value" id="compQuickComparisons">—</span>
+                        </div>
+                        <div class="comparison-stat">
+                            <span>Intercambios:</span>
+                            <span class="comparison-stat-value" id="compQuickSwaps">—</span>
+                        </div>
+                        <div class="comparison-stat">
+                            <span>Tiempo (ms):</span>
+                            <span class="comparison-stat-value" id="compQuickTime">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Summary -->
+                <div class="comparison-summary" id="comparisonSummary" style="display: none;">
+                    <div class="comparison-summary-title">Mejora de Rendimiento:</div>
+                    <div class="comparison-summary-value" id="performanceImprovement">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // APPLICATION STATE MANAGEMENT
+        // ============================================
+
+        // ============================================
+        // APPLICATION STATE MANAGEMENT
+        // ============================================
+
+        const AppState = (() => {
+            let state = {
+                originalArray: generateRandomArray(15),
+                workingArray: [],
+                isRunning: false,
+                isPaused: false,
+                currentPass: 0,
+                comparisons: 0,
+                swaps: 0,
+                startTime: 0,
+                tempValue: null,
+                highlightedIndices: {
+                    active: null,
+                    comparing: null,
+                    min: null,
+                    sorted: []
+                },
+                algorithmResults: {
+                    selection: null,
+                    quick: null
+                }
+            };
+
+            return {
+                getState: () => state,
+                setState: (newState) => {
+                    state = { ...state, ...newState };
+                },
+                resetState: () => {
+                    state = {
+                        originalArray: generateRandomArray(15),
+                        workingArray: [],
+                        isRunning: false,
+                        isPaused: false,
+                        currentPass: 0,
+                        comparisons: 0,
+                        swaps: 0,
+                        startTime: 0,
+                        tempValue: null,
+                        highlightedIndices: {
+                            active: null,
+                            comparing: null,
+                            min: null,
+                            sorted: []
+                        },
+                        algorithmResults: {
+                            selection: null,
+                            quick: null
+                        }
+                    };
+                },
+                resetVisualization: () => {
+                    state.workingArray = [...state.originalArray];
+                    state.currentPass = 0;
+                    state.comparisons = 0;
+                    state.swaps = 0;
+                    state.tempValue = null;
+                    state.highlightedIndices = {
+                        active: null,
+                        comparing: null,
+                        min: null,
+                        sorted: []
+                    };
+                },
+                initializeWorkingArray: () => {
+                    state.workingArray = [...state.originalArray];
+                    resetVisualizationCounters();
+                },
+                setRunning: (value) => {
+                    state.isRunning = value;
+                },
+                setPaused: (value) => {
+                    state.isPaused = value;
+                },
+                storeResult: (algorithmType, result) => {
+                    state.algorithmResults[algorithmType] = result;
+                },
+                getResults: () => state.algorithmResults
+            };
+        })();
+
+        /**
+         * Reset visualization counters for a new algorithm run.
+         */
+        function resetVisualizationCounters() {
+            const state = AppState.getState();
+            state.currentPass = 0;
+            state.comparisons = 0;
+            state.swaps = 0;
+            state.tempValue = null;
+            state.highlightedIndices = {
+                active: null,
+                comparing: null,
+                min: null,
+                sorted: []
+            };
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        /**
+         * Generate a random array of numbers.
+         */
+        function generateRandomArray(size = 15) {
+            return Array.from({ length: size }, () => Math.floor(Math.random() * 100) + 1);
+        }
+
+        /**
+         * Swap two elements in an array.
+         */
+        function swap(arr, i, j) {
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+
+        /**
+         * Add delay for animation.
+         */
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        /**
+         * Wait if paused - allows pause/resume functionality.
+         * Checks state.isPaused and waits in small intervals.
+         */
+        async function waitIfPaused() {
+            const state = AppState.getState();
+            while (state.isPaused) {
+                await delay(50);
+            }
+        }
+
+        /**
+         * Format milliseconds to seconds with proper display format.
+         * Example: 342.5 ms => "0.343 segundos (342.50 ms)"
+         */
+        function formatTime(ms) {
+            const seconds = (ms / 1000).toFixed(3);
+            const milliseconds = ms.toFixed(2);
+            return `${seconds} segundos (${milliseconds} ms)`;
+        }
+
+        // ============================================
+        // SELECTION SORT IMPLEMENTATION
+        // ============================================
+
+        /**
+         * Selection Sort algorithm generator for step-by-step execution.
+         * Yields state information at each step.
+         * Works directly on state.workingArray for proper visualization.
+         */
+        function* selectionSort() {
+            const state = AppState.getState();
+            const arr = state.workingArray;
+            const n = arr.length;
+            let comparisons = 0;
+            let swaps = 0;
+
+            for (let i = 0; i < n - 1; i++) {
+                let minIndex = i;
+                let pass = i + 1;
+
+                // Find the minimum element in the remaining unsorted portion
+                for (let j = i + 1; j < n; j++) {
+                    comparisons++;
+                    state.comparisons = comparisons;
+                    
+                    yield {
+                        message: `Comparando ${arr[j]} con ${arr[minIndex]}`,
+                        messageType: 'active',
+                        highlightedIndices: {
+                            active: j,
+                            comparing: minIndex,
+                            min: minIndex,
+                            sorted: Array.from({ length: i }, (_, idx) => idx)
+                        },
+                        tempValue: null,
+                        stats: { pass, comparisons, swaps },
+                        delay: 300
+                    };
+
+                    if (arr[j] < arr[minIndex]) {
+                        minIndex = j;
+                        yield {
+                            message: `Nuevo mínimo encontrado: ${arr[minIndex]}`,
+                            messageType: 'info',
+                            highlightedIndices: {
+                                active: j,
+                                comparing: minIndex,
+                                min: minIndex,
+                                sorted: Array.from({ length: i }, (_, idx) => idx)
+                            },
+                            tempValue: null,
+                            stats: { pass, comparisons, swaps },
+                            delay: 200
+                        };
+                    }
+                }
+
+                // Perform swap if needed
+                if (minIndex !== i) {
+                    yield {
+                        message: `Intercambiando ${arr[i]} con ${arr[minIndex]}`,
+                        messageType: 'active',
+                        highlightedIndices: {
+                            active: i,
+                            comparing: minIndex,
+                            min: minIndex,
+                            sorted: Array.from({ length: i }, (_, idx) => idx)
+                        },
+                        tempValue: arr[i],
+                        stats: { pass, comparisons, swaps },
+                        delay: 400
+                    };
+
+                    swap(arr, i, minIndex);
+                    swaps++;
+                    state.swaps = swaps;
+
+                    yield {
+                        message: `Pasada ${pass} completada. Elemento ${arr[i]} en su posición final.`,
+                        messageType: 'success',
+                        highlightedIndices: {
+                            active: null,
+                            comparing: null,
+                            min: null,
+                            sorted: Array.from({ length: i + 1 }, (_, idx) => idx)
+                        },
+                        tempValue: null,
+                        stats: { pass, comparisons, swaps },
+                        delay: 300
+                    };
+                } else {
+                    yield {
+                        message: `Pasada ${pass} completada. Elemento ${arr[i]} ya está en su posición.`,
+                        messageType: 'success',
+                        highlightedIndices: {
+                            active: null,
+                            comparing: null,
+                            min: null,
+                            sorted: Array.from({ length: i + 1 }, (_, idx) => idx)
+                        },
+                        tempValue: null,
+                        stats: { pass, comparisons, swaps },
+                        delay: 300
+                    };
+                }
+            }
+
+            yield {
+                message: `¡Ordenamiento completado! Total de comparaciones: ${comparisons}, Intercambios: ${swaps}`,
+                messageType: 'success',
+                highlightedIndices: {
+                    active: null,
+                    comparing: null,
+                    min: null,
+                    sorted: Array.from({ length: n }, (_, idx) => idx)
+                },
+                tempValue: null,
+                stats: { pass: n - 1, comparisons, swaps },
+                delay: 500,
+                pause: true
+            };
+        }
+
+        // ============================================
+        // QUICK SORT IMPLEMENTATION
+        // ============================================
+
+        /**
+         * Quick Sort algorithm generator for step-by-step execution.
+         * Uses a stack-based approach to avoid deep recursion and allow step-by-step visualization.
+         * Works directly on state.workingArray for proper visualization.
+         */
+        function* quickSort() {
+            const state = AppState.getState();
+            const arr = state.workingArray;
+            const stack = [];
+            let comparisons = 0;
+            let swaps = 0;
+            let pass = 0;
+            const n = arr.length;
+
+            // Initialize stack with first partition
+            stack.push({ low: 0, high: n - 1, depth: 0 });
+
+            while (stack.length > 0) {
+                const { low, high, depth } = stack.pop();
+
+                if (low < high) {
+                    pass++;
+                    
+                    // Yield partition start message
+                    yield {
+                        message: `Dividiendo el arreglo: ${arr.slice(low, high + 1).join(', ')}`,
+                        messageType: 'info',
+                        highlightedIndices: {
+                            active: null,
+                            comparing: null,
+                            min: null,
+                            sorted: Array.from({ length: low }, (_, idx) => idx)
+                                .concat(Array.from({ length: n - high - 1 }, (_, idx) => high + 1 + idx))
+                        },
+                        tempValue: null,
+                        stats: { pass, comparisons, swaps },
+                        delay: 300
+                    };
+
+                    // Partition process
+                    let pi = low;
+                    const pivot = arr[high];
+
+                    yield {
+                        message: `Elemento pivote seleccionado: ${pivot}`,
+                        messageType: 'active',
+                        highlightedIndices: {
+                            active: high,
+                            comparing: null,
+                            min: null,
+                            sorted: Array.from({ length: low }, (_, idx) => idx)
+                                .concat(Array.from({ length: n - high - 1 }, (_, idx) => high + 1 + idx))
+                        },
+                        tempValue: pivot,
+                        stats: { pass, comparisons, swaps },
+                        delay: 300
+                    };
+
+                    for (let i = low; i < high; i++) {
+                        comparisons++;
+                        state.comparisons = comparisons;
+
+                        yield {
+                            message: `Comparando ${arr[i]} con pivote ${pivot}`,
+                            messageType: 'active',
+                            highlightedIndices: {
+                                active: i,
+                                comparing: high,
+                                min: null,
+                                sorted: Array.from({ length: low }, (_, idx) => idx)
+                                    .concat(Array.from({ length: n - high - 1 }, (_, idx) => high + 1 + idx))
+                            },
+                            tempValue: null,
+                            stats: { pass, comparisons, swaps },
+                            delay: 200
+                        };
+
+                        if (arr[i] < pivot) {
+                            swap(arr, i, pi);
+                            swaps++;
+                            state.swaps = swaps;
+
+                            yield {
+                                message: `Intercambiando elementos`,
+                                messageType: 'active',
+                                highlightedIndices: {
+                                    active: i,
+                                    comparing: pi,
+                                    min: null,
+                                    sorted: Array.from({ length: low }, (_, idx) => idx)
+                                        .concat(Array.from({ length: n - high - 1 }, (_, idx) => high + 1 + idx))
+                                },
+                                tempValue: null,
+                                stats: { pass, comparisons, swaps },
+                                delay: 200
+                            };
+
+                            pi++;
+                        }
+                    }
+
+                    swap(arr, pi, high);
+                    swaps++;
+                    state.swaps = swaps;
+
+                    yield {
+                        message: `Pivote ${pivot} en su posición final`,
+                        messageType: 'success',
+                        highlightedIndices: {
+                            active: pi,
+                            comparing: null,
+                            min: null,
+                            sorted: Array.from({ length: low }, (_, idx) => idx)
+                                .concat(Array.from({ length: n - high - 1 }, (_, idx) => high + 1 + idx))
+                        },
+                        tempValue: null,
+                        stats: { pass, comparisons, swaps },
+                        delay: 300
+                    };
+
+                    // Push partitions to stack
+                    if (pi - 1 > low) stack.push({ low, high: pi - 1, depth: depth + 1 });
+                    if (pi + 1 < high) stack.push({ low: pi + 1, high, depth: depth + 1 });
+                }
+            }
+
+            yield {
+                message: `¡Quick Sort completado! Comparaciones: ${comparisons}, Intercambios: ${swaps}`,
+                messageType: 'success',
+                highlightedIndices: {
+                    active: null,
+                    comparing: null,
+                    min: null,
+                    sorted: Array.from({ length: n }, (_, idx) => idx)
+                },
+                tempValue: null,
+                stats: { pass, comparisons, swaps },
+                delay: 500,
+                pause: true
+            };
+        }
+
+        // ============================================
+        // RENDERING FUNCTIONS
+        // ============================================
+
+        /**
+         * Render the array elements with proper highlighting.
+         */
+        function renderArray(arr, highlightedIndices) {
+            const container = document.getElementById('arrayContainer');
+            container.innerHTML = '';
+
+            const maxValue = Math.max(...arr);
+            const minValue = Math.min(...arr);
+            const range = maxValue - minValue || 1;
+
+            arr.forEach((value, index) => {
+                const element = document.createElement('div');
+                element.className = 'array-item';
+
+                // Calculate height based on value
+                const percentage = ((value - minValue) / range) * 100 + 20;
+                element.style.height = percentage + '%';
+                element.textContent = value;
+
+                // Apply highlighting classes
+                if (highlightedIndices.sorted.includes(index)) {
+                    element.classList.add('sorted');
+                } else if (index === highlightedIndices.active) {
+                    element.classList.add('active');
+                } else if (index === highlightedIndices.comparing) {
+                    element.classList.add('comparing');
+                } else if (index === highlightedIndices.min) {
+                    element.classList.add('min');
+                }
+
+                container.appendChild(element);
+            });
+        }
+
+        /**
+         * Update the statistics display.
+         * Calculates elapsed time accurately using performance.now().
+         */
+        function updateStats(stats) {
+            document.getElementById('statPass').textContent = stats.pass;
+            document.getElementById('statComparisons').textContent = stats.comparisons;
+            document.getElementById('statSwaps').textContent = stats.swaps;
+
+            // Calculate and display elapsed time if running
+            const state = AppState.getState();
+            if (state.isRunning && state.startTime) {
+                // performance.now() returns milliseconds since page load
+                const elapsedTime = performance.now() - state.startTime;
+                document.getElementById('statTime').textContent = formatTime(elapsedTime);
+            }
+        }
+
+        /**
+         * Update the message display.
+         */
+        function updateMessage(message, messageType) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = message;
+            messageBox.className = 'message ' + messageType;
+        }
+
+        /**
+         * Update the temporary variable display.
+         */
+        function updateTempVariable(value) {
+            const tempBox = document.getElementById('tempBox');
+            if (value !== null && value !== undefined) {
+                tempBox.textContent = value;
+                tempBox.classList.add('active');
+            } else {
+                tempBox.textContent = '—';
+                tempBox.classList.remove('active');
+            }
+        }
+
+        /**
+         * Disable all control buttons.
+         */
+        function disableButtons() {
+            document.getElementById('btnBasicSort').disabled = true;
+            document.getElementById('btnImprovedSort').disabled = true;
+            document.getElementById('btnGenerate').disabled = true;
+            document.getElementById('btnReset').disabled = true;
+        }
+
+        /**
+         * Enable all control buttons.
+         */
+        function enableButtons() {
+            document.getElementById('btnBasicSort').disabled = false;
+            document.getElementById('btnImprovedSort').disabled = false;
+            document.getElementById('btnGenerate').disabled = false;
+            document.getElementById('btnReset').disabled = false;
+            document.getElementById('btnCompare').disabled = false;
+        }
+
+        /**
+         * Show pause/resume button.
+         */
+        function showPauseButton() {
+            document.getElementById('btnPause').style.display = 'inline-block';
+        }
+
+        /**
+         * Hide pause/resume button.
+         */
+        function hidePauseButton() {
+            document.getElementById('btnPause').style.display = 'none';
+        }
+
+        /**
+         * Toggle pause state.
+         */
+        function handlePauseToggle() {
+            const state = AppState.getState();
+            const isPaused = !state.isPaused;
+            AppState.setPaused(isPaused);
+
+            const btnPause = document.getElementById('btnPause');
+            if (isPaused) {
+                btnPause.textContent = 'Reanudar';
+                updateMessage('Algoritmo pausado. Haz clic en Reanudar para continuar.', 'info');
+            } else {
+                btnPause.textContent = 'Pausar / Reanudar';
+                updateMessage('Algoritmo en ejecución...', 'active');
+            }
+        }
+
+        /**
+         * Display the comparison panel with results from both algorithms.
+         */
+        function displayComparisonPanel() {
+            const results = AppState.getResults();
+            const comparisonSection = document.getElementById('comparisonSection');
+
+            // Check if both algorithms have been executed
+            if (!results.selection || !results.quick) {
+                comparisonSection.classList.remove('active');
+                return;
+            }
+
+            // Update Selection Sort results
+            document.getElementById('compSelComparisons').textContent = results.selection.comparisons;
+            document.getElementById('compSelSwaps').textContent = results.selection.swaps;
+            document.getElementById('compSelTime').textContent = formatTime(results.selection.time);
+
+            // Update Quick Sort results
+            document.getElementById('compQuickComparisons').textContent = results.quick.comparisons;
+            document.getElementById('compQuickSwaps').textContent = results.quick.swaps;
+            document.getElementById('compQuickTime').textContent = formatTime(results.quick.time);
+
+            // Calculate performance metrics
+            const selTime = results.selection.time;
+            const quickTime = results.quick.time;
+            const timeDifference = Math.abs(selTime - quickTime);
+            const improvement = ((Math.abs(selTime - quickTime)) / Math.max(selTime, quickTime) * 100).toFixed(1);
+
+            const comparisonSummary = document.getElementById('comparisonSummary');
+            const performanceValue = document.getElementById('performanceImprovement');
+
+            let summaryText = '';
+            if (selTime > quickTime) {
+                summaryText = `Quick Sort fue ${improvement}% más rápido (${timeDifference.toFixed(2)} ms)`;
+                comparisonSummary.style.background = 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)';
+            } else {
+                summaryText = `Selection Sort fue ${improvement}% más rápido (${timeDifference.toFixed(2)} ms)`;
+                comparisonSummary.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }
+
+            performanceValue.textContent = summaryText;
+            comparisonSummary.style.display = 'block';
+
+            // Show comparison section
+            comparisonSection.classList.add('active');
+        }
+
+        // ============================================
+        // ALGORITHM EXECUTION CONTROLLER
+        // ============================================
+
+        /**
+         * Execute a sorting algorithm with precise time measurement.
+         * Uses performance.now() for accurate timing throughout execution.
+         * Each algorithm works on a fresh clone of the original array.
+         */
+        async function runAlgorithm(algorithmType) {
+            const state = AppState.getState();
+            
+            // Initialize working array from original
+            AppState.initializeWorkingArray();
+            AppState.setRunning(true);
+            AppState.setPaused(false);
+            disableButtons();
+            showPauseButton();
+
+            // Record start time using performance.now() for accurate measurement
+            const startTime = performance.now();
+            state.startTime = startTime;
+            
+            let generator;
+
+            if (algorithmType === 'selection') {
+                generator = selectionSort();
+            } else if (algorithmType === 'quick') {
+                generator = quickSort();
+            } else {
+                console.error('Unknown algorithm type:', algorithmType);
+                enableButtons();
+                hidePauseButton();
+                AppState.setRunning(false);
+                state.startTime = 0;
+                return;
+            }
+
+            try {
+                let result = generator.next();
+                
+                while (!result.done) {
+                    // Wait if algorithm is paused
+                    await waitIfPaused();
+
+                    const step = result.value;
+
+                    // Update UI with current state
+                    renderArray(state.workingArray, step.highlightedIndices);
+                    updateStats(step.stats);
+                    updateMessage(step.message, step.messageType);
+                    updateTempVariable(step.tempValue);
+
+                    // Wait for animation to complete
+                    await delay(step.delay);
+
+                    result = generator.next();
+                }
+
+                // Final step - display completion state
+                const finalStep = result.value;
+                if (finalStep) {
+                    await waitIfPaused();
+                    renderArray(state.workingArray, finalStep.highlightedIndices);
+                    updateStats(finalStep.stats);
+                    updateMessage(finalStep.message, finalStep.messageType);
+                    updateTempVariable(null);
+                }
+
+                // Calculate final execution time using performance.now()
+                const endTime = performance.now();
+                const executionTime = endTime - startTime;
+
+                // Store results for comparison panel
+                AppState.storeResult(algorithmType, {
+                    comparisons: state.comparisons,
+                    swaps: state.swaps,
+                    time: executionTime
+                });
+
+                // Display comparison if both algorithms have been executed
+                displayComparisonPanel();
+
+            } catch (error) {
+                console.error('Error during sorting:', error);
+                updateMessage('Error durante el ordenamiento', 'error');
+            }
+
+            // Clean up state
+            AppState.setRunning(false);
+            AppState.setPaused(false);
+            state.startTime = 0;
+            enableButtons();
+            hidePauseButton();
+        }
+
+        /**
+         * Run both algorithms in sequence for fair comparison.
+         * Selection Sort → Reset → Quick Sort → Compare.
+         */
+        async function runCompareMode() {
+            const state = AppState.getState();
+            
+            // Run Selection Sort
+            await runAlgorithm('selection');
+            
+            // Wait a moment to let user see result
+            await delay(1500);
+            
+            // Reset visualization to original array
+            AppState.resetVisualization();
+            renderArray(state.originalArray, state.highlightedIndices);
+            updateStats({ pass: 0, comparisons: 0, swaps: 0 });
+            updateMessage('Ejecutando Quick Sort en el mismo array...', 'info');
+            updateTempVariable(null);
+            
+            // Wait before starting next algorithm
+            await delay(1000);
+            
+            // Run Quick Sort
+            await runAlgorithm('quick');
+        }
+
+        // ============================================
+        // EVENT HANDLERS
+        // ============================================
+
+        /**
+         * Handle basic sort button click.
+         */
+        function handleBasicSort() {
+            runAlgorithm('selection');
+        }
+
+        /**
+         * Handle improved sort button click.
+         */
+        function handleImprovedSort() {
+            runAlgorithm('quick');
+        }
+
+        /**
+         * Handle compare both algorithms button click.
+         */
+        function handleCompare() {
+            runCompareMode();
+        }
+
+        /**
+         * Handle generate array button click.
+         * Creates a new original array and resets all results.
+         */
+        function handleGenerate() {
+            const state = AppState.getState();
+            state.originalArray = generateRandomArray(15);
+            state.algorithmResults = { selection: null, quick: null };
+            AppState.resetVisualization();
+            
+            const comparisonSection = document.getElementById('comparisonSection');
+            comparisonSection.classList.remove('active');
+            
+            renderArray(state.originalArray, state.highlightedIndices);
+            updateStats({ pass: 0, comparisons: 0, swaps: 0 });
+            updateMessage('Nuevo array generado. Haz clic en un botón para comenzar', 'info');
+            updateTempVariable(null);
+        }
+
+        /**
+         * Handle reset button click.
+         * Restores visualization to original array without changing it.
+         */
+        function handleReset() {
+            const state = AppState.getState();
+            AppState.resetVisualization();
+            
+            renderArray(state.originalArray, state.highlightedIndices);
+            updateStats({ pass: 0, comparisons: 0, swaps: 0 });
+            updateMessage('Sistema reiniciado. Haz clic en un botón para comenzar', 'info');
+            updateTempVariable(null);
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        /**
+         * Initialize the application.
+         */
+        function initialize() {
+            // Attach event listeners
+            document.getElementById('btnBasicSort').addEventListener('click', handleBasicSort);
+            document.getElementById('btnImprovedSort').addEventListener('click', handleImprovedSort);
+            document.getElementById('btnCompare').addEventListener('click', handleCompare);
+            document.getElementById('btnPause').addEventListener('click', handlePauseToggle);
+            document.getElementById('btnGenerate').addEventListener('click', handleGenerate);
+            document.getElementById('btnReset').addEventListener('click', handleReset);
+
+            // Initial render
+            const state = AppState.getState();
+            renderArray(state.originalArray, state.highlightedIndices);
+            updateStats({ pass: 0, comparisons: 0, swaps: 0 });
+            updateMessage('Haz clic en un botón para comenzar', 'info');
+            updateTempVariable(null);
+        }
+
+        // Wait for DOM to be ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initialize);
+        } else {
+            initialize();
+        }
+    </script>
+</body>
+</html>
